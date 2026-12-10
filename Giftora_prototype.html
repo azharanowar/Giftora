@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Giftora prototype</title>
+<meta name="site:search" content="A working prototype of Giftora, an online gift shop. Browse and search gifts, add them to a cart, choose gift wrapping and a greeting card, check out with a simulated payment, set occasion reminders and track orders. Administrator and supplier views manage orders, products, wrapping styles and stock. Glassy panels float over a soft mesh-gradient background, like a modern e-commerce web app.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday product: a shipped gift-shop web app, calm and premium
+   IDEA a gift box: frosted glass panels like tissue paper over warm wrapping colours
+   PICTURE the live shop grid of drawn gifts, cart and order timeline
+   COLOUR coral-peach-rose-lilac mesh ground, deep plum ink, berry accent
+   TYPE Plus Jakarta Sans throughout, weights for contrast
+   LAYOUT glass top bar, role switch, then the working screen; stacks below 700px */
+:root{color-scheme:light dark;--ink:light-dark(#1a0d1f,#fbf4f8);--mute:light-dark(#5b4a60,#c9b8cf);--acc:light-dark(#b0124c,#ff8fb3);--base:light-dark(#fff3ee,#120a18);--g:light-dark(rgba(255,255,255,.58),rgba(38,22,48,.58));--g2:light-dark(rgba(255,255,255,.78),rgba(52,32,64,.78));--edge:light-dark(rgba(255,255,255,.95),rgba(255,255,255,.22));--edge2:light-dark(rgba(255,160,150,.55),rgba(255,140,180,.25));--sh:light-dark(rgba(90,30,60,.28),rgba(0,0,0,.6));--line:light-dark(rgba(26,13,31,.12),rgba(255,255,255,.12));--btn:light-dark(#1a0d1f,#fbf4f8);--btnt:light-dark(#fff,#1a0d1f);--ok:light-dark(#0b7a46,#6be3a4);--bad:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{color:var(--ink);font:16px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip;min-height:100vh;background:radial-gradient(60% 50% at 8% 10%,light-dark(#ff9a8b,#5c1d3a) 0,transparent 70%),radial-gradient(50% 45% at 92% 8%,light-dark(#c9b6ff,#33215a) 0,transparent 70%),radial-gradient(55% 50% at 80% 85%,light-dark(#ffc6a5,#5a2a20) 0,transparent 70%),radial-gradient(50% 50% at 15% 90%,light-dark(#ff9ec7,#4a1840) 0,transparent 70%),var(--base);background-attachment:fixed}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.glass{background:linear-gradient(var(--g),var(--g)) padding-box,linear-gradient(140deg,var(--edge),transparent 38%,transparent 62%,var(--edge2)) border-box;border:1px solid transparent;backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);border-radius:22px;box-shadow:inset 0 1px 0 var(--edge),0 22px 44px -22px var(--sh),0 2px 6px -2px var(--sh)}
+.top{position:sticky;top:0;z-index:20;margin:12px max(2vw,10px) 0;padding:10px 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-radius:20px}
+.logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:21px;letter-spacing:-.02em;margin-right:6px;cursor:pointer;background:none;border:0;color:var(--ink);padding:4px}
+.nav{display:flex;gap:4px;flex-wrap:wrap;flex:1}
+.nav button,.chip{font:600 14px/1 inherit;color:var(--ink);background:transparent;border:1px solid transparent;border-radius:999px;padding:11px 14px;cursor:pointer;min-height:42px;white-space:nowrap}
+.nav button:hover,.chip:hover{background:var(--g2)}
+.nav button.on,.chip.on{background:var(--btn);color:var(--btnt);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 14px -6px var(--sh)}
+.badge{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:10px;background:var(--acc);color:#fff;font-size:12px;margin-left:6px;padding:0 5px}
+.who{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute)}
+.roles{margin:10px max(2vw,10px) 0;padding:8px 12px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;border-radius:16px;font-size:14px}
+.roles b{font-weight:600;color:var(--mute);margin-right:4px}
+.roles .chip{min-height:36px;padding:8px 12px;font-size:13px}
+@media(max-width:700px){.top{gap:6px;padding:8px 10px}.nav{order:3;flex:1 0 100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.nav button{flex:none;min-height:40px;padding:10px 12px}.who{margin-left:auto}.who span{display:none}.roles{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.roles>*{flex:none}}
+.ids{margin-left:auto;display:flex;align-items:center;gap:6px;color:var(--mute);cursor:pointer}
+main{padding:20px max(2vw,10px) 48px;max-width:1280px;margin:0 auto}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.08;letter-spacing:-.025em;margin:6px 0 4px;text-wrap:balance}
+h2{font-size:20px;letter-spacing:-.01em;margin:0 0 10px}
+.sub{color:var(--mute);margin:0 0 18px}
+.rq{display:inline-block;font-size:11.5px;font-weight:600;color:var(--acc);border:1px solid color-mix(in srgb,var(--acc) 35%,transparent);border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:middle;white-space:nowrap}
+body.noids .rq{display:none}
+.btn{font:700 15px/1 inherit;border:0;border-radius:14px;padding:13px 18px;min-height:46px;cursor:pointer;background:var(--btn);color:var(--btnt);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 10px 20px -10px var(--sh);transition:transform .15s}
+.btn:hover{transform:translateY(-1px)}.btn:active{transform:translateY(1px)}
+.btn.ghost{background:var(--g2);color:var(--ink);box-shadow:inset 0 1px 0 var(--edge),0 0 0 1px var(--line)}
+.btn.sm{padding:9px 12px;min-height:38px;font-size:14px;border-radius:11px}
+.btn.danger{background:transparent;color:var(--bad);box-shadow:0 0 0 1px color-mix(in srgb,var(--bad) 45%,transparent)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+label{font-size:14px;font-weight:600;display:block;margin-bottom:5px}
+input,select,textarea{font:16px/1.4 inherit;color:var(--ink);width:100%;padding:11px 13px;border-radius:12px;border:1px solid var(--line);background:var(--g2);box-shadow:inset 0 1px 2px rgba(0,0,0,.06)}
+input[type=checkbox],input[type=radio]{width:20px;height:20px;accent-color:var(--acc);padding:0;margin:0}
+.bad-in{border-color:var(--bad)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--bad) 22%,transparent)!important}
+.err{color:var(--bad);font-size:14px;font-weight:600;margin:6px 0 0}
+.note{color:var(--mute);font-size:14px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,380px);gap:18px;align-items:start}
+.f2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.panel{padding:18px}
+.price{font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;font-size:12.5px;font-weight:700;border-radius:999px;padding:4px 10px;white-space:nowrap}
+.s-Placed{background:#ede4ff;color:#4b2a9a}.s-Confirmed{background:#dceeff;color:#0d4a85}.s-Packed{background:#fff0cc;color:#7a4b00}.s-Shipped{background:#d4f5ef;color:#065e52}.s-Delivered{background:#d9f7e3;color:#0b6136}.s-Cancelled{background:#f1e4e7;color:#7a2236}
+.stock{font-size:13px;font-weight:700}.stock.out{color:var(--bad)}.stock.low{color:#b85c00}.stock.in{color:var(--ok)}
+.pd{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}
+@media(max-width:760px){.grid2,.pd{grid-template-columns:minmax(0,1fr)}.f2{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="top glass" id="top"></header>
+<div class="roles glass" id="roles"></div>
+
+<style>
+.filters{padding:14px;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:end;margin-bottom:12px}
+.cats{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
+.cats .chip{background:var(--g);border:1px solid var(--line)}
+.cats .chip.on{background:var(--btn);color:var(--btnt);border-color:transparent}
+.prods{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+.card{padding:12px;display:flex;flex-direction:column;gap:8px;cursor:pointer;transition:transform .2s}
+.card:hover{transform:translateY(-3px)}
+.art{border-radius:16px;aspect-ratio:1.15;display:grid;place-items:center;background:linear-gradient(160deg,rgba(255,255,255,.75),rgba(255,255,255,.15));box-shadow:inset 0 1px 0 var(--edge),inset 0 -12px 24px -14px var(--sh)}
+:root[data-theme=dark] .art{background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.03))}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .art{background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.03))}}
+.art svg{width:78%;height:auto}
+.card h3{font-size:16px;margin:2px 0 0;line-height:1.25}
+.tags{display:flex;gap:4px;flex-wrap:wrap}.tags span{font-size:12px;color:var(--mute);background:var(--g2);border-radius:999px;padding:2px 8px}
+.card .row{justify-content:space-between;margin-top:auto}
+.alert{padding:14px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.alert p{margin:0;flex:1;min-width:220px}
+@media(max-width:760px){.filters{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.filters .q{grid-column:1/-1}.prods{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+</style>
+<main id="view"></main>
+
+<style>
+.item{display:grid;grid-template-columns:92px minmax(0,1fr) auto;gap:14px;padding:14px;align-items:start;margin-bottom:12px}
+.item .art{aspect-ratio:1;border-radius:14px}
+.step{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:12px;background:var(--g2);overflow:hidden}
+.step button{width:40px;height:40px;border:0;background:transparent;color:var(--ink);font-size:20px;cursor:pointer}
+.step span{min-width:30px;text-align:center;font-weight:700}
+.cust{font-size:14px;color:var(--mute);margin-top:6px}
+.sum dl{display:grid;grid-template-columns:1fr auto;gap:8px 12px;margin:0 0 14px}.sum dt{color:var(--mute)}.sum dd{margin:0;text-align:right;font-weight:600;white-space:nowrap}
+.sum .tot{font-size:20px;font-weight:800;color:var(--ink);border-top:1px solid var(--line);padding-top:10px}
+.wraps{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-bottom:14px}
+.wrap{border:2px solid var(--line);border-radius:16px;padding:10px;cursor:pointer;background:var(--g2);text-align:left;color:var(--ink);font:inherit}
+.wrap.on{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 20%,transparent)}
+.sw{height:44px;border-radius:10px;margin-bottom:8px;position:relative;overflow:hidden}
+.sw::after{content:"";position:absolute;left:46%;top:0;bottom:0;width:8%;background:rgba(255,255,255,.75)}
+.sw.none{background:repeating-linear-gradient(45deg,var(--line) 0 6px,transparent 6px 12px)}.sw.none::after{display:none}
+.cardpv{border-radius:14px;padding:16px;background:light-dark(#fffaf3,#2a1c30);border:1px solid var(--line);font-style:italic;min-height:70px;white-space:pre-wrap;overflow-wrap:anywhere}
+.tl{list-style:none;padding:0;margin:0 0 6px;display:grid;gap:0}
+.tl li{display:grid;grid-template-columns:26px 1fr auto;gap:10px;align-items:start;padding-bottom:14px;position:relative}
+.tl li::before{content:"";position:absolute;left:12px;top:22px;bottom:0;width:2px;background:var(--line)}
+.tl li:last-child::before{display:none}
+.dot{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);background:var(--g2);display:grid;place-items:center;font-size:13px;font-weight:800}
+.tl li.done .dot{background:var(--btn);border-color:var(--btn);color:var(--btnt)}
+.tl li.now .dot{box-shadow:0 0 0 5px color-mix(in srgb,var(--acc) 25%,transparent)}
+.tl time{font-size:13px;color:var(--mute);white-space:nowrap}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th{text-align:left;color:var(--mute);font-weight:600;font-size:13px;padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr.sel td{background:color-mix(in srgb,var(--acc) 10%,transparent)}
+tbody tr[data-act]{cursor:pointer}
+.scroll{overflow-x:auto}
+.rem{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:14px;padding:14px;align-items:center;margin-bottom:10px}
+.cal{border-radius:14px;overflow:hidden;text-align:center;background:var(--g2);box-shadow:0 0 0 1px var(--line)}
+.cal b{display:block;background:var(--btn);color:var(--btnt);font-size:12px;padding:3px 0}
+.cal span{display:block;font-size:24px;font-weight:800;padding:4px 0}
+.msg{padding:12px 14px;margin-bottom:10px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}
+.msg.new{box-shadow:inset 3px 0 0 var(--acc),inset 0 1px 0 var(--edge),0 22px 44px -22px var(--sh)}
+.msg p{margin:2px 0 0;font-size:14px;color:var(--mute)}
+@media(max-width:600px){.item{grid-template-columns:64px minmax(0,1fr)}.item>.r{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center}.rem{grid-template-columns:56px minmax(0,1fr)}.rem>.row{grid-column:1/-1}
+.stack thead{display:none}.stack tr{display:grid;padding:10px 0;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:4px 6px}.stack td::before{content:attr(data-l);color:var(--mute);font-size:13px}}
+</style>
+
+<style>
+.ov{position:fixed;inset:0;z-index:50;background:rgba(20,8,24,.38);display:none;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.ov.show{display:flex}
+.dlg{width:min(620px,100%);max-height:calc(100% - 20px);overflow:auto;padding:22px;background:linear-gradient(var(--g2),var(--g2)) padding-box,linear-gradient(140deg,var(--edge),transparent 40%,var(--edge2)) border-box}
+.dlg h2{font-size:22px}
+.x{float:right;border:0;background:var(--g);width:40px;height:40px;border-radius:50%;font-size:20px;cursor:pointer;color:var(--ink)}
+.toasts{position:fixed;right:16px;bottom:16px;z-index:60;display:grid;gap:8px;max-width:min(380px,calc(100% - 32px))}
+.toast{padding:12px 16px;font-size:14.5px;font-weight:600;animation:up .3s ease}
+.toast.bad{color:var(--bad)}
+@keyframes up{from{opacity:0;transform:translateY(10px)}}
+footer{text-align:center;color:var(--mute);font-size:13px;padding:0 16px 28px}
+</style>
+<div class="ov" id="ov"><div class="dlg glass" id="dlg" role="dialog" aria-modal="true"></div></div>
+<div class="toasts" id="toasts"></div>
+<footer>Prototype for the Giftora requirements report. Payment, e-mail and courier are simulated; all products, people and orders are sample data. Demo password: gift1234</footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const won=n=>'₩'+Math.round(n).toLocaleString('en-US');
+const TODAY=(()=>{const d=new Date();d.setHours(0,0,0,0);return d})();
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const fmtD=d=>d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+const hm=d=>String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+const fmtDT=d=>d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})+' '+hm(d);
+const at=(ago,h,m)=>{const d=addDays(TODAY,-ago);d.setHours(h,m);return d};
+const bizDays=(d,n)=>{const x=new Date(d);x.setHours(0,0,0,0);while(n>0){x.setDate(x.getDate()+1);const w=x.getDay();if(w!==0&&w!==6)n--}return x};
+const rq=s=>`<span class="rq">${s}</span>`;
+const CATS=['Home & kitchen','Flowers & plants','Sweets','Stationery','Beauty','Fashion'];
+const OCC=['Birthday','Anniversary','Wedding','Graduation','Holiday','Thank you','Other'];
+const FLOW=['Placed','Confirmed','Packed','Shipped','Delivered'];
+const PW='gift1234';
+
+/* ---------- product drawings ---------- */
+let gid=0;
+function art(t,h){
+  const i='g'+(++gid),c1=`hsl(${h} 90% 74%)`,c2=`hsl(${h} 72% 50%)`,pale=`hsl(${h} 70% 94%)`;
+  const d=`<defs><linearGradient id="${i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs><ellipse cx="60" cy="106" rx="36" ry="6" fill="rgba(40,10,30,.2)"/>`;
+  const G=`url(#${i})`,hi='rgba(255,255,255,.55)';
+  const s={
+   mug:`<path d="M80 52h6a13 13 0 0 1 0 26h-6" fill="none" stroke="${G}" stroke-width="8"/><rect x="28" y="40" width="54" height="64" rx="12" fill="${G}"/><rect x="33" y="44" width="8" height="52" rx="4" fill="${hi}"/><path d="M55 64c-6-7-16 0-8 8l8 7 8-7c8-8-2-15-8-8z" fill="#fff" opacity=".9"/><path d="M46 30c-4-6 4-8 0-14M60 30c-4-6 4-8 0-14" stroke="${c2}" stroke-width="3" fill="none" stroke-linecap="round" opacity=".5"/>`,
+   candle:`<rect x="34" y="44" width="52" height="60" rx="14" fill="${G}" opacity=".95"/><rect x="40" y="58" width="40" height="40" rx="9" fill="${pale}"/><rect x="38" y="48" width="7" height="50" rx="3" fill="${hi}"/><line x1="60" y1="58" x2="60" y2="46" stroke="#3a2a2a" stroke-width="2"/><path d="M60 22c8 9 8 17 0 22c-8-5-8-13 0-22z" fill="#ffb347"/><path d="M60 32c3 4 3 7 0 9c-3-2-3-5 0-9z" fill="#fff3c4"/><rect x="48" y="72" width="24" height="12" rx="3" fill="${c2}" opacity=".35"/>`,
+   bouquet:`<path d="M40 70l20 38 20-38z" fill="#e9c49f"/><path d="M40 70l20 38 4-38z" fill="#d9ae84"/><ellipse cx="38" cy="58" rx="9" ry="5" fill="#5fae6e" transform="rotate(-30 38 58)"/><ellipse cx="84" cy="60" rx="9" ry="5" fill="#4d9a5c" transform="rotate(30 84 60)"/>${[[46,54,15],[68,44,17],[80,64,13],[58,68,13],[42,38,11]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${G}"/><circle cx="${x-r*.25}" cy="${y-r*.25}" r="${r*.45}" fill="${hi}"/>`).join('')}`,
+   plant:`<rect x="57" y="50" width="6" height="34" fill="#8a5a3c"/>${[[60,36,22],[42,48,14],[78,46,15],[60,22,12]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#7fa36b"/><circle cx="${x-r*.3}" cy="${y-r*.3}" r="${r*.4}" fill="#a8c792"/>`).join('')}<path d="M38 80h44l-6 26H44z" fill="${G}"/><rect x="36" y="76" width="48" height="8" rx="3" fill="${c1}"/>`,
+   box:`<rect x="24" y="54" width="72" height="50" rx="7" fill="${G}"/><rect x="20" y="44" width="80" height="16" rx="5" fill="${c1}"/><rect x="56" y="44" width="8" height="60" fill="#fff" opacity=".9"/><ellipse cx="50" cy="38" rx="12" ry="7" fill="none" stroke="#fff" stroke-width="5" transform="rotate(-20 50 38)"/><ellipse cx="70" cy="38" rx="12" ry="7" fill="none" stroke="#fff" stroke-width="5" transform="rotate(20 70 38)"/><rect x="28" y="62" width="6" height="36" rx="3" fill="${hi}"/>`,
+   book:`<rect x="32" y="22" width="58" height="82" rx="7" fill="${G}"/><rect x="32" y="22" width="10" height="82" rx="4" fill="${c2}"/><rect x="42" y="64" width="48" height="8" fill="#fff" opacity=".75"/><rect x="52" y="36" width="28" height="12" rx="3" fill="#fff" opacity=".65"/><path d="M78 22v20l5-4 5 4V22" fill="#fff" opacity=".9"/>`,
+   scarf:`<path d="M20 38c22-12 46 12 80-2v26c-34 14-58-10-80 2z" fill="${G}"/><path d="M20 50c22-12 46 12 80-2" stroke="#fff" stroke-width="3" fill="none" opacity=".7"/><path d="M58 60c4 14 4 26 0 40h18c4-14 4-26 0-40z" fill="${c2}"/><path d="M58 100v8M63 100v8M68 100v8M73 100v8" stroke="${c2}" stroke-width="2.5"/><path d="M62 64v34" stroke="#fff" stroke-width="2" opacity=".5"/>`,
+   tea:`<path d="M30 70c-12-4-16-16-6-18" fill="none" stroke="${G}" stroke-width="6"/><path d="M84 66c12 2 14 14 4 18" fill="none" stroke="${G}" stroke-width="6"/><ellipse cx="58" cy="76" rx="30" ry="24" fill="${G}"/><ellipse cx="58" cy="54" rx="16" ry="5" fill="${c2}"/><circle cx="58" cy="46" r="5" fill="${c2}"/><ellipse cx="46" cy="68" rx="7" ry="11" fill="${hi}"/><path d="M90 92h20v6a10 10 0 0 1-20 0z" fill="${c1}"/>`,
+   frame:`<rect x="26" y="24" width="68" height="80" rx="7" fill="${G}"/><rect x="35" y="33" width="50" height="62" rx="3" fill="${pale}"/><circle cx="70" cy="48" r="7" fill="#ffc46b"/><path d="M35 95l18-26 12 14 8-9 12 21z" fill="${c2}" opacity=".7"/><rect x="29" y="28" width="5" height="72" rx="2" fill="${hi}"/>`,
+   perfume:`<rect x="48" y="22" width="24" height="16" rx="4" fill="#2b1a2e"/><rect x="53" y="36" width="14" height="12" fill="${c2}"/><rect x="34" y="46" width="52" height="58" rx="14" fill="${G}" opacity=".92"/><rect x="40" y="52" width="8" height="44" rx="4" fill="${hi}"/><rect x="50" y="66" width="28" height="18" rx="4" fill="#fff" opacity=".7"/>`,
+   macaron:[90,70,50].map((y,k)=>`<ellipse cx="60" cy="${y+4}" rx="28" ry="9" fill="hsl(${h+k*28} 80% 62%)"/><rect x="34" y="${y-3}" width="52" height="6" rx="3" fill="#fff6e8"/><ellipse cx="60" cy="${y-5}" rx="28" ry="9" fill="hsl(${h+k*28} 85% 72%)"/><ellipse cx="52" cy="${y-8}" rx="10" ry="3" fill="${hi}"/>`).join('')
+  };
+  return `<svg viewBox="0 0 120 120" aria-hidden="true">${d}${s[t]||s.box}</svg>`;
+}
+
+/* ---------- sample data ---------- */
+const S={
+  user:null,view:'shop',ids:true,
+  f:{q:'',cat:'All',occ:'All',min:'',max:''},
+  users:[{id:'c1',role:'customer',name:'Azhar Anowar',email:'azharanowar@gmail.com',addr:[{name:'Dong-eui University',phone:'01023456789',post:'04524',addr:'12 Sejong-daero, Jung-gu, Busan'},{name:'Sijan Khan',phone:'01098761234',post:'63309',addr:'8 Busan, SK'}]},
+    {id:'c2',role:'customer',name:'Al-Rafi',email:'al-rafi@gmail.com',addr:[]},
+    {id:'a1',role:'admin',name:'Azhar Anowar (admin)',email:'admin@giftora.kr'},
+    {id:'s1',role:'supplier',name:'Taohidul Islam',email:'taohid@gmail.com',active:true},
+    {id:'s2',role:'supplier',name:'Bloom & Co.',email:'b@bloomco.kr',active:true},
+    {id:'s3',role:'supplier',name:'AA Studio',email:'aa1122@gmail.com',active:true}],
+  products:[
+    {id:1,name:'Rose ceramic mug',cat:'Home & kitchen',occ:['Birthday','Thank you'],price:25000,stock:12,sup:'s1',art:'mug',h:350,upd:4,desc:'Hand-glazed stoneware mug in dusty rose, 350 ml. Dishwasher safe.'},
+    {id:2,name:'Soy candle, fig & cedar',cat:'Home & kitchen',occ:['Holiday','Thank you','Birthday'],price:18000,stock:30,sup:'s1',art:'candle',h:20,upd:6,desc:'Hand-poured soy wax in a glass jar; about 40 hours of burn time.'},
+    {id:3,name:'Peony bouquet',cat:'Flowers & plants',occ:['Anniversary','Birthday','Wedding'],price:45000,stock:6,sup:'s2',art:'bouquet',h:335,upd:1,desc:'Seasonal peonies and eucalyptus wrapped in kraft paper, delivered fresh.'},
+    {id:4,name:'Mini olive tree',cat:'Flowers & plants',occ:['Graduation','Thank you','Wedding'],price:39000,stock:0,sup:'s2',art:'plant',h:28,upd:41,desc:'A 40 cm olive tree in a glazed terracotta pot. Easy indoor plant.'},
+    {id:5,name:'Artisan chocolate box',cat:'Sweets',occ:['Birthday','Anniversary','Holiday'],price:22000,stock:40,sup:'s3',art:'box',h:15,upd:3,desc:'Sixteen hand-made bonbons with Jeju tangerine, green tea and sea salt fillings.'},
+    {id:6,name:'Linen journal',cat:'Stationery',occ:['Graduation','Thank you'],price:16000,stock:25,sup:'s3',art:'book',h:200,upd:9,desc:'A5 linen-bound dot-grid journal, 192 pages, with ribbon marker.'},
+    {id:7,name:'Cashmere-blend scarf',cat:'Fashion',occ:['Holiday','Birthday'],price:59000,stock:8,sup:'s3',art:'scarf',h:270,upd:35,desc:'Soft cashmere and wool blend, 180 x 30 cm, in lilac.'},
+    {id:8,name:'Couple tea set',cat:'Home & kitchen',occ:['Wedding','Anniversary'],price:34000,stock:3,sup:'s1',art:'tea',h:170,upd:2,desc:'Porcelain teapot with two cups and a tin of Hadong green tea.'},
+    {id:9,name:'Oak photo frame',cat:'Home & kitchen',occ:['Anniversary','Graduation'],price:21000,stock:15,sup:'s3',art:'frame',h:32,upd:12,desc:'Solid oak frame for a 5 x 7 inch photo, with glass front.'},
+    {id:10,name:'Perfume gift set',cat:'Beauty',occ:['Birthday','Anniversary'],price:68000,stock:5,sup:'s3',art:'perfume',h:300,upd:5,desc:'50 ml eau de parfum with a travel spray, in a gift box.'},
+    {id:11,name:'Macaron tower',cat:'Sweets',occ:['Birthday','Wedding','Thank you'],price:28000,stock:20,sup:'s2',art:'macaron',h:330,upd:2,desc:'Twelve French macarons in six flavours, stacked in a clear tower.'}],
+  wraps:[{id:'red',name:'Classic red',price:3000,active:true,c:'#d92b45',c2:'#ff7a8a'},{id:'floral',name:'Floral',price:4000,active:true,c:'#f5a3c0',c2:'#ffe1ec'},{id:'kraft',name:'Kraft & twine',price:2500,active:true,c:'#b98455',c2:'#e3bf96'},{id:'gold',name:'Gold foil',price:5000,active:false,c:'#c99a2e',c2:'#f6dc8a'}],
+  cardFee:2000,cart:[],orders:[],reminders:[],inbox:[],nextOrder:1003,seq:1
+};
+S.products.forEach(p=>{p.upd=addDays(TODAY,-p.upd);p.hidden=false});
+const P=id=>S.products.find(p=>p.id===id);
+const U=id=>S.users.find(u=>u.id===id);
+const mkOrder=(no,cust,ago,status,items,rec,times)=>{const o={no,cust,created:at(ago,10,12),status,items,rec,refund:0,log:{Placed:at(ago,10,12)},est:null};const ts=times||[];FLOW.slice(1).forEach((s,k)=>{if(ts[k])o.log[s]=ts[k]});o.est=bizDays(o.created,3+(region(rec.post)==='Jeju and islands'?2:0));calc(o);return o};
+function region(post){return /^63\d{3}$/.test(post||'')?'Jeju and islands':'Mainland'}
+function wrapOf(id){return S.wraps.find(w=>w.id===id)}
+function lineFee(it){return (it.wrap?(it.wrapPrice??wrapOf(it.wrap)?.price??0):0)+(it.card?(it.cardFee??S.cardFee):0)}
+function delFee(sub,reg){return reg==='Jeju and islands'?(sub>=30000?3000:6000):(sub>=30000?0:3000)}
+function calc(o){o.sub=o.items.reduce((a,i)=>a+i.price*i.qty,0);o.fees=o.items.reduce((a,i)=>a+lineFee(i)*i.qty,0);o.del=delFee(o.sub,region(o.rec.post));o.total=o.sub+o.fees+o.del;return o}
+S.orders.push(
+  mkOrder(1000,'c1',40,'Delivered',[{pid:3,name:'Peony bouquet',price:45000,qty:1,wrap:null,card:'Happy anniversary, Yuna! Thank you for every day.',cardFee:2000}],{name:'Yuna Park',phone:'01098761234',post:'63309',addr:'8 Nohyeong-ro, Jeju-si, Jeju'},[at(40,14,2),at(39,9,30),at(38,11,0),at(35,16,45)]),
+  mkOrder(1001,'c1',2,'Packed',[{pid:1,name:'Rose ceramic mug',price:25000,qty:1,wrap:'red',wrapPrice:3000,card:'Happy birthday, Mom!',cardFee:2000}],{name:'Kim Sunhee',phone:'01055501234',post:'04524',addr:'12 Sejong-daero, Jung-gu, Seoul'},[at(2,14,30),at(1,9,5)]),
+  mkOrder(1002,'c2',0,'Placed',[{pid:5,name:'Artisan chocolate box',price:22000,qty:2,wrap:'kraft',wrapPrice:2500,card:null},{pid:6,name:'Linen journal',price:16000,qty:1,wrap:null,card:'Congratulations on graduating!',cardFee:2000}],{name:'Seo Jiwoo',phone:'01077788899',post:'48058',addr:'31 Haeundae-ro, Busan'}));
+const ry=(m,d)=>{let x=new Date(TODAY.getFullYear(),m-1,d);if(x<TODAY)x=new Date(TODAY.getFullYear()+1,m-1,d);return iso(x)};
+S.reminders=[
+  {id:1,owner:'c1',occ:'Birthday',title:"Dad's birthday",rec:'Kim Daesung',date:iso(addDays(TODAY,4)),yearly:true,notice:7,sentFor:null},
+  {id:2,owner:'c1',occ:'Birthday',title:"Mom's birthday",rec:'Kim Sunhee',date:ry(3,10),yearly:true,notice:7,sentFor:null},
+  {id:3,owner:'c1',occ:'Anniversary',title:'Our anniversary',rec:'Yuna Park',date:ry(6,2),yearly:true,notice:7,sentFor:null},
+  {id:4,owner:'c1',occ:'Graduation',title:"Jiho's graduation",rec:'Lee Jiho',date:iso(addDays(TODAY,70)),yearly:false,notice:14,sentFor:null}];
+let remSeq=5;
+function notify(uid,title,body,link,when){S.inbox.unshift({id:S.seq++,uid,title,body,link:link||null,when:when||new Date(),read:false})}
+notify('c1','Order 1001 is Packed','Your Rose ceramic mug is wrapped and packed. Estimated delivery '+fmtD(S.orders[1].est)+'.',{go:'order',no:1001},at(1,9,5));
+
+/* reminder engine: BR-10, FR-20, FR-21 */
+function checkReminders(manual){
+  let sent=0;
+  S.reminders.forEach(r=>{
+    let d=parse(r.date);
+    if(r.yearly){while(d<TODAY)d=new Date(d.getFullYear()+1,d.getMonth(),d.getDate());if(iso(d)!==r.date){r.date=iso(d);r.sentFor=null}}
+    const nd=addDays(d,-r.notice);
+    if(d>=TODAY&&nd<=TODAY&&r.sentFor!==r.date){
+      r.sentFor=r.date;sent++;const left=Math.round((d-TODAY)/864e5);
+      const w=new Date(TODAY);w.setHours(8,0);
+      notify(r.owner,`${r.title} ${left===0?'is today':'in '+left+' day'+(left===1?'':'s')}`,`${r.occ} for ${r.rec} on ${fmtD(d)}. An e-mail with the same link was sent too.`,{go:'shop',occ:r.occ},manual?new Date():w);
+    }
+  });
+  return sent;
+}
+checkReminders(false);
+
+/* ---------- UI helpers ---------- */
+const me=()=>S.user;
+const role=()=>S.user?S.user.role:'visitor';
+function toast(t,bad){const el=document.createElement('div');el.className='toast glass'+(bad?' bad':'');el.textContent=t;const box=$('#toasts');box.appendChild(el);while(box.children.length>3)box.firstChild.remove();setTimeout(()=>el.remove(),3600)}
+function openDlg(html){$('#dlg').innerHTML='<button class="x" data-act="close" aria-label="Close">×</button>'+html;$('#ov').classList.add('show');const f=$('#dlg').querySelector('input,textarea,select');if(f)setTimeout(()=>f.focus(),30)}
+function closeDlg(){$('#ov').classList.remove('show');$('#dlg').innerHTML=''}
+let confirmFn=null;
+function ask(title,text,ok,fn,danger){confirmFn=fn;openDlg(`<h2>${esc(title)}</h2><p>${text}</p><div class="row" style="justify-content:flex-end;margin-top:16px"><button class="btn ghost" data-act="close">Keep it</button><button class="btn ${danger?'danger':''}" data-act="confirm">${esc(ok)}</button></div>`)}
+const stockTag=p=>p.stock===0?'<span class="stock out">Out of stock</span>':p.stock<=5?`<span class="stock low">Only ${p.stock} left</span>`:'<span class="stock in">In stock</span>';
+const pill=s=>`<span class="pill s-${s}">${s}</span>`;
+const unread=()=>S.user?S.inbox.filter(m=>m.uid===S.user.id&&!m.read).length:0;
+const cartN=()=>S.cart.reduce((a,i)=>a+i.qty,0);
+function go(v){S.view=v;render();window.scrollTo({top:0,behavior:'smooth'})}
+
+const NAV={visitor:[['shop','Shop']],customer:[['shop','Shop'],['cart','Cart'],['reminders','Reminders'],['orders','My orders'],['inbox','Inbox'],['account','Account']],admin:[['a-orders','Orders'],['a-products','Products'],['a-custom','Wrapping & cards'],['a-sup','Suppliers']],supplier:[['s-products','My products']]};
+function renderTop(){
+  const r=role(),u=me();
+  $('#top').innerHTML=`<button class="logo" data-act="home" aria-label="Giftora home"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8a7a"/><stop offset="1" stop-color="#b0124c"/></linearGradient></defs><rect x="4" y="12" width="24" height="17" rx="4" fill="url(#lg)"/><rect x="2" y="8" width="28" height="7" rx="3" fill="#ff9ec7"/><rect x="14" y="8" width="4" height="21" fill="#fff"/><path d="M16 8c-3-6-9-5-7-1 1 2 4 1 7 1zm0 0c3-6 9-5 7-1-1 2-4 1-7 1z" fill="#b0124c"/></svg>Giftora</button>
+  <nav class="nav">${NAV[r].map(([k,l])=>`<button data-go="${k}" class="${S.view===k||(k==='orders'&&S.view==='order')||(k==='cart'&&S.view==='checkout')?'on':''}">${l}${k==='cart'&&cartN()?`<span class="badge">${cartN()}</span>`:''}${k==='inbox'&&unread()?`<span class="badge">${unread()}</span>`:''}</button>`).join('')}</nav>
+  <div class="who">${u?`<span>${esc(u.name)}</span><button class="btn ghost sm" data-act="logout">Log out</button>`:`<button class="btn ghost sm" data-act="login">Log in</button><button class="btn sm" data-act="register">Register</button>`}</div>`;
+  const cur=u?u.id:'visitor';
+  $('#roles').innerHTML=`<b>View as</b>${[['visitor','Visitor'],['c1','Customer'],['a1','Administrator'],['s1','Supplier A'],['s2','Supplier B']].map(([id,l])=>`<button class="chip ${cur===id?'on':''}" data-role="${id}">${l}</button>`).join('')}<label class="ids"><input type="checkbox" id="idtog" ${S.ids?'checked':''}> Show requirement IDs</label>`;
+}
+
+/* ---------- views ---------- */
+const V={};
+V.shop=()=>{
+  const due=S.user&&role()==='customer'?S.reminders.filter(r=>r.owner===S.user.id&&r.sentFor===r.date):[];
+  return `${due.map(r=>{const left=Math.round((parse(r.date)-TODAY)/864e5);return `<div class="alert glass"><svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0-6 6v4l-2 3h16l-2-3V9a6 6 0 0 0-6-6zm-2 15a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="2"/></svg><p><b>${esc(r.title)}</b> is ${left===0?'today':`in ${left} day${left===1?'':'s'}`} (${fmtD(parse(r.date))}). ${rq('FR-20')}</p><button class="btn sm" data-occ="${esc(r.occ)}">Shop ${esc(r.occ.toLowerCase())} gifts</button></div>`}).join('')}
+  <h1>Find a gift</h1><p class="sub">Browse by category or occasion, then wrap it and add a card in your cart. ${rq('F1')}${rq('FR-01–05')}</p>
+  <div class="filters glass"><div class="q"><label for="q">Search ${rq('FR-02')}</label><input id="q" type="search" placeholder="Mug, flowers, chocolate…" value="${esc(S.f.q)}"></div>
+  <div><label for="occ">Occasion ${rq('FR-03')}</label><select id="occ"><option>All</option>${OCC.map(o=>`<option ${S.f.occ===o?'selected':''}>${o}</option>`).join('')}</select></div>
+  <div><label>Price (KRW)</label><div class="row" style="flex-wrap:nowrap"><input id="pmin" inputmode="numeric" placeholder="Min" value="${esc(S.f.min)}"><input id="pmax" inputmode="numeric" placeholder="Max" value="${esc(S.f.max)}"></div></div></div>
+  <div class="cats">${['All',...CATS].map(c=>`<button class="chip ${S.f.cat===c?'on':''}" data-cat="${c}">${c}</button>`).join('')}</div>
+  <div id="results"></div>`;
+};
+function results(){
+  const f=S.f,q=f.q.trim().toLowerCase(),mn=+f.min||0,mx=+f.max||Infinity;
+  const list=S.products.filter(p=>!p.hidden&&U(p.sup)?.active!==false&&(f.cat==='All'||p.cat===f.cat)&&(f.occ==='All'||p.occ.includes(f.occ))&&p.price>=mn&&p.price<=mx&&(!q||(p.name+' '+p.desc).toLowerCase().includes(q)));
+  $('#results').innerHTML=`<p class="note" style="margin:0 0 10px">${list.length} gift${list.length===1?'':'s'}</p>`+(list.length?`<div class="prods">${list.map(p=>`<article class="card glass" data-pid="${p.id}" tabindex="0"><div class="art">${art(p.art,p.h)}</div><h3>${esc(p.name)}</h3><div class="tags">${p.occ.map(o=>`<span>${o}</span>`).join('')}</div><div class="row"><span class="price">${won(p.price)}</span>${stockTag(p)}</div></article>`).join('')}</div>`:`<div class="glass panel"><b>No gifts match.</b> <span class="note">Try another word or clear the price range.</span> <button class="btn ghost sm" data-act="clearf">Clear filters</button></div>`);
+}
+function productDlg(id){
+  const p=P(id),max=Math.min(10,p.stock);
+  openDlg(`<div class="grid2 pd"><div class="art" style="aspect-ratio:1">${art(p.art,p.h)}</div><div><h2>${esc(p.name)}</h2><p class="price" style="font-size:22px;margin:0">${won(p.price)}</p><p>${stockTag(p)} ${p.stock===0?rq('FR-05 · BR-07'):''}</p><p class="note">${esc(p.desc)}</p><p class="note">Category: ${esc(p.cat)} · Supplier: ${esc(U(p.sup).name)}<br>Customization: wrapping (${S.wraps.filter(w=>w.active).length} styles) and a greeting card ${rq('FR-04')}</p>
+  ${p.stock?`<div class="row"><div class="step" aria-label="Quantity"><button data-q="-1">−</button><span id="pq">1</span><button data-q="1" data-max="${max}">+</button></div><button class="btn" data-add="${p.id}">Add to cart</button></div><p class="note">1 to ${max} per order ${rq('FR-06 · BR-02')}</p>`:`<button class="btn" disabled>Out of stock</button>`}</div></div>`);
+}
+function addToCart(pid,qty){
+  if(role()!=='customer'){closeDlg();toast('Please log in as a customer to buy gifts (BR-01).',true);loginDlg();return}
+  const p=P(pid);const ex=S.cart.find(i=>i.pid===pid&&!i.wrap&&!i.card);const have=S.cart.filter(i=>i.pid===pid).reduce((a,i)=>a+i.qty,0);
+  if(p.stock===0)return toast('Out of stock items cannot be added (BR-07).',true);
+  if(have+qty>Math.min(10,p.stock))return toast(`You can order at most ${Math.min(10,p.stock)} of this item.`,true);
+  if(ex)ex.qty+=qty;else S.cart.push({key:S.seq++,pid,qty,wrap:null,card:null});
+  closeDlg();toast(`${p.name} added to cart.`);renderTop();
+}
+
+V.cart=()=>{
+  if(!S.cart.length)return `<h1>Your cart</h1><div class="glass panel"><p><b>Your cart is empty.</b></p><button class="btn" data-go="shop">Browse gifts</button></div>`;
+  const sub=S.cart.reduce((a,i)=>a+P(i.pid).price*i.qty,0),fees=S.cart.reduce((a,i)=>a+lineFee(i)*i.qty,0),dl=delFee(sub,'Mainland');
+  return `<h1>Your cart</h1><p class="sub">Customize each gift with wrapping and a card. ${rq('F2')}${rq('F3')}</p><div class="grid2"><div>${S.cart.map(i=>{const p=P(i.pid),w=i.wrap&&wrapOf(i.wrap);return `<div class="item glass"><div class="art">${art(p.art,p.h)}</div><div><b>${esc(p.name)}</b><div class="price">${won(p.price)}</div><div class="cust">${w?`Wrapping: ${esc(w.name)} (+${won(w.price)})${w.active?'':' <b style="color:var(--bad)">no longer available, please re-choose</b>'}`:'No wrapping'} · ${i.card?`Card: “${esc(i.card.length>60?i.card.slice(0,60)+'…':i.card)}” (+${won(S.cardFee)})`:'No card'}</div><div class="row" style="margin-top:8px"><button class="btn ghost sm" data-cust="${i.key}">Customize</button>${rq('NFR-02')}</div></div><div class="r" style="display:grid;gap:8px;justify-items:end"><div class="step"><button data-cq="${i.key}" data-d="-1" aria-label="Fewer">−</button><span>${i.qty}</span><button data-cq="${i.key}" data-d="1" aria-label="More">+</button></div><button class="btn danger sm" data-rm="${i.key}">Remove</button></div></div>`}).join('')}</div>
+  <aside class="glass panel sum"><h2>Summary ${rq('FR-08')}</h2><dl><dt>Items</dt><dd>${won(sub)}</dd><dt>Wrapping & cards ${rq('BR-04')}</dt><dd>${won(fees)}</dd><dt>Delivery (mainland)</dt><dd>${dl?won(dl):'Free'}</dd><dt class="tot">Total</dt><dd class="tot">${won(sub+fees+dl)}</dd></dl><p class="note">${sub<30000?`Add ${won(30000-sub)} more for free mainland delivery.`:'Free delivery on the mainland.'} Final fee depends on the delivery region. ${rq('BR-08')}</p><button class="btn" style="width:100%" data-go="checkout">Checkout</button></aside></div>`;
+};
+let custState=null;
+function custDlg(key){
+  const it=S.cart.find(i=>i.key===key),p=P(it.pid);custState={key,wrap:it.wrap&&wrapOf(it.wrap)?.active?it.wrap:null,card:it.card!==null,msg:it.card||''};
+  openDlg(`<h2>Customize: ${esc(p.name)} ${rq('UC-04')}</h2><p class="note" style="margin-top:-4px">Choose one wrapping style or none ${rq('FR-14')}</p><div class="wraps" id="wraps"></div>
+  <label class="row" style="gap:10px;font-size:15px"><input type="checkbox" id="cardon" ${custState.card?'checked':''}> Add a greeting card (+${won(S.cardFee)}) ${rq('FR-15 · BR-03')}</label>
+  <div id="cardbox" style="margin-top:10px;${custState.card?'':'display:none'}"><textarea id="cmsg" rows="3" maxlength="200" placeholder="Write your message">${esc(custState.msg)}</textarea><div class="row" style="justify-content:space-between"><span class="note" id="left"></span><span class="note">Preview below</span></div><div class="cardpv" id="cpv"></div></div>
+  <p class="err" id="cerr"></p><div class="row" style="justify-content:space-between;margin-top:14px"><span>Extra per item: <b class="price" id="cfee"></b></span><button class="btn" data-act="savecust">Save customization</button></div>`);
+  drawCust();
+}
+function drawCust(){
+  const c=custState;$('#wraps').innerHTML=[{id:null,name:'No wrapping',price:0}].concat(S.wraps.filter(w=>w.active)).map(w=>`<button class="wrap ${c.wrap===w.id?'on':''}" data-wrap="${w.id??''}"><div class="sw ${w.id?'':'none'}" style="${w.id?`background:linear-gradient(135deg,${w.c},${w.c2})`:''}"></div><b>${esc(w.name)}</b><div class="note">${w.price?'+'+won(w.price):'Free'}</div></button>`).join('');
+  const m=$('#cmsg');if(m){$('#left').textContent=`${200-m.value.length} characters left`;$('#cpv').textContent=m.value||'Your message appears here.'}
+  const fee=(c.wrap?wrapOf(c.wrap).price:0)+(c.card?S.cardFee:0);$('#cfee').textContent=won(fee);
+}
+function saveCust(){
+  const c=custState,it=S.cart.find(i=>i.key===c.key),msg=($('#cmsg')?.value||'').trim();
+  if(c.card&&!msg){$('#cerr').textContent='Write a message of 1 to 200 characters, or untick the card.';$('#cmsg').classList.add('bad-in');return}
+  if(msg.length>200){$('#cerr').textContent='Messages are limited to 200 characters.';return}
+  it.wrap=c.wrap;it.card=c.card?msg:null;closeDlg();toast('Customization saved. Total updated.');render();
+}
+
+let pendingPay=null;
+V.checkout=()=>{
+  if(!S.cart.length)return V.cart();
+  const u=me(),a=u.addr||[];
+  return `<h1>Checkout</h1><p class="sub">Who is the gift for? ${rq('UC-05')}${rq('FR-09')}</p><div class="grid2"><form class="glass panel" id="cof" novalidate>
+  ${a.length?`<label for="saved">Saved addresses ${rq('FR-30')}</label><select id="saved"><option value="">Choose a saved recipient…</option>${a.map((x,k)=>`<option value="${k}">${esc(x.name)} — ${esc(x.addr)}</option>`).join('')}</select><div style="height:12px"></div>`:''}
+  <div class="f2"><div><label for="rn">Recipient name</label><input id="rn" autocomplete="off"></div><div><label for="rp">Phone (10–11 digits)</label><input id="rp" inputmode="numeric" placeholder="01012345678"></div></div><div style="height:12px"></div>
+  <div class="f2"><div><label for="rpost">Postal code</label><input id="rpost" inputmode="numeric" maxlength="5" placeholder="04524"></div><div><label>Delivery region</label><input id="rreg" disabled value="Enter a postal code"></div></div><div style="height:12px"></div>
+  <label for="raddr">Address</label><input id="raddr"><div style="height:16px"></div>
+  <h2>Payment (simulated)</h2><label for="card">Test card number</label><input id="card" inputmode="numeric" maxlength="19" placeholder="4242 4242 4242 4242"><p class="note">Any 16 digits pay successfully; a card ending in 0000 is declined. Card details are never stored.</p><p class="err" id="coerr" role="alert"></p>
+  <button class="btn" style="width:100%" type="submit" id="paybtn">Pay</button></form>
+  <aside class="glass panel sum" id="cosum"></aside></div>`;
+};
+function coSummary(){
+  const post=$('#rpost').value.trim(),reg=post.length===5?region(post):null;
+  $('#rreg').value=reg||'Enter a postal code';
+  const sub=S.cart.reduce((a,i)=>a+P(i.pid).price*i.qty,0),fees=S.cart.reduce((a,i)=>a+lineFee(i)*i.qty,0),dl=delFee(sub,reg||'Mainland');
+  const est=bizDays(TODAY,3+(reg==='Jeju and islands'?2:0));
+  $('#cosum').innerHTML=`<h2>Order summary ${rq('FR-16')}</h2>${S.cart.map(i=>{const p=P(i.pid),w=i.wrap&&wrapOf(i.wrap);return `<div style="padding:8px 0;border-bottom:1px solid var(--line)"><div class="row" style="justify-content:space-between"><b>${esc(p.name)} × ${i.qty}</b><span class="price">${won(p.price*i.qty)}</span></div><div class="cust">${w?esc(w.name)+' wrap':'No wrap'}${i.card?' · card: “'+esc(i.card)+'”':''}</div></div>`}).join('')}
+  <dl style="margin-top:12px"><dt>Subtotal</dt><dd>${won(sub)}</dd><dt>Wrapping & cards</dt><dd>${won(fees)}</dd><dt>Delivery${reg?' ('+reg+')':''} ${rq('BR-08')}</dt><dd>${dl?won(dl):'Free'}</dd><dt class="tot">Total</dt><dd class="tot">${won(sub+fees+dl)}</dd></dl>
+  <p class="note">Estimated delivery: <b style="color:var(--ink)">${fmtD(est)}</b> (3 business days${reg==='Jeju and islands'?' + 2 for Jeju':''}) ${rq('FR-10 · BR-06')}</p>`;
+}
+function pay(e){
+  e.preventDefault();const f={rn:$('#rn'),rp:$('#rp'),rpost:$('#rpost'),raddr:$('#raddr'),card:$('#card')};
+  Object.values(f).forEach(x=>x.classList.remove('bad-in'));
+  const bad=[];if(!f.rn.value.trim())bad.push('rn');if(!/^0\d{9,10}$/.test(f.rp.value.replace(/\D/g,'')))bad.push('rp');if(!/^\d{5}$/.test(f.rpost.value.trim()))bad.push('rpost');if(!f.raddr.value.trim())bad.push('raddr');
+  const cn=f.card.value.replace(/\D/g,'');if(cn.length!==16)bad.push('card');
+  if(bad.length){bad.forEach(k=>f[k].classList.add('bad-in'));f[bad[0]].focus();$('#coerr').textContent='Please complete the highlighted fields.';return}
+  if(S.cart.some(i=>i.wrap&&!wrapOf(i.wrap).active)){$('#coerr').textContent='A wrapping style in your cart is no longer available. Re-choose it in the cart.';return}
+  const short=S.cart.find(i=>P(i.pid).stock<S.cart.filter(j=>j.pid===i.pid).reduce((a,j)=>a+j.qty,0));
+  if(short){$('#coerr').textContent=`${P(short.pid).name} has only ${P(short.pid).stock} left. Please update your cart.`;return}
+  const btn=$('#paybtn');btn.disabled=true;btn.textContent='Contacting payment service…';
+  setTimeout(()=>{
+    if(cn.endsWith('0000')){btn.disabled=false;btn.textContent='Pay';$('#coerr').textContent='Payment declined by the card issuer. No order was created and your cart is kept.';toast('Payment declined (FR-11).',true);return}
+    const rec={name:f.rn.value.trim(),phone:f.rp.value.replace(/\D/g,''),post:f.rpost.value.trim(),addr:f.raddr.value.trim()};
+    const o={no:S.nextOrder++,cust:me().id,created:new Date(),status:'Placed',rec,refund:0,log:{Placed:new Date()},items:S.cart.map(i=>{const p=P(i.pid);return {pid:p.id,name:p.name,price:p.price,qty:i.qty,wrap:i.wrap,wrapPrice:i.wrap?wrapOf(i.wrap).price:0,card:i.card,cardFee:S.cardFee}})};
+    o.est=bizDays(TODAY,3+(region(rec.post)==='Jeju and islands'?2:0));calc(o);
+    o.items.forEach(i=>{P(i.pid).stock-=i.qty});S.orders.push(o);S.cart=[];
+    notify(me().id,`Order ${o.no} confirmed`,`We received your order of ${won(o.total)}. Estimated delivery ${fmtD(o.est)}. A confirmation e-mail was sent.`,{go:'order',no:o.no});
+    S.lastOrder=o.no;go('done');
+  },700);
+}
+V.done=()=>{const o=S.orders.find(x=>x.no===S.lastOrder);if(!o)return V.orders();return `<div class="glass panel" style="max-width:680px;margin:20px auto;text-align:center;padding:30px"><svg width="70" height="70" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="var(--ok)"/><path d="M7 12.5l3.2 3.2L17 9" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg><h1>Order ${o.no} placed</h1><p class="sub">Paid ${won(o.total)}. A confirmation was sent to your inbox and e-mail. Stock has been reserved. ${rq('FR-11–13')}</p><p>Estimated delivery <b>${fmtD(o.est)}</b> to ${esc(o.rec.name)}.</p>
+<div class="glass panel" style="text-align:left;margin:18px 0"><b>Remind me next year?</b> ${rq('FR-22')}<p class="note" style="margin:4px 0 10px">We can remind you before this date next year so you can send ${esc(o.rec.name)} another gift on time.</p><button class="btn sm" data-next="${o.no}">Create yearly reminder</button></div>
+<div class="row" style="justify-content:center"><button class="btn ghost" data-order="${o.no}">Track this order</button><button class="btn ghost" data-go="shop">Keep shopping</button></div></div>`};
+
+V.reminders=()=>{
+  const list=S.reminders.filter(r=>r.owner===me().id).sort((a,b)=>a.date.localeCompare(b.date));
+  return `<h1>Occasion reminders</h1><p class="sub">We remind you by in-app notice and e-mail at 08:00 KST on the notice date. ${rq('F4')}${rq('UC-06')}${rq('NFR-08')}</p><div class="grid2"><div>${list.length?list.map(r=>{const d=parse(r.date),nd=addDays(d,-r.notice),left=Math.round((d-TODAY)/864e5);return `<div class="rem glass"><div class="cal"><b>${d.toLocaleDateString('en-GB',{month:'short'})}</b><span>${d.getDate()}</span></div><div><b>${esc(r.title)}</b> <span class="note">· ${esc(r.occ)} · for ${esc(r.rec)}</span><div class="note">${fmtD(d)} · ${left<0?'passed':left===0?'today':`in ${left} day${left===1?'':'s'}`} · ${r.yearly?'Repeats yearly':'One time'}</div><div class="note">Notice ${r.notice} day${r.notice===1?'':'s'} before: ${fmtD(nd)} ${r.sentFor===r.date?'<b style="color:var(--ok)">✓ Notice sent</b>':''}</div></div><div class="row"><button class="btn ghost sm" data-edrem="${r.id}">Edit</button><button class="btn danger sm" data-delrem="${r.id}">Delete</button></div></div>`}).join(''):`<div class="glass panel"><b>No reminders yet.</b> <span class="note">Add your first occasion with the form.</span></div>`}
+  <div class="glass panel" style="margin-top:6px"><div class="row" style="justify-content:space-between"><span class="note">The daily 08:00 KST check also moves passed yearly dates to next year. ${rq('BR-10 · FR-21')}</span><button class="btn ghost sm" data-act="runcheck">Run reminder check now</button></div></div></div>
+  <form class="glass panel" id="remf" novalidate></form></div>`;
+};
+let remEdit=null;
+function remForm(r){
+  remEdit=r?r.id:null;const x=r||{title:'',occ:'Birthday',rec:'',date:'',yearly:true,notice:7};
+  $('#remf').innerHTML=`<h2>${r?'Edit reminder':'Add a reminder'} ${rq(r?'FR-19':'FR-18')}</h2>
+  <label for="rt">Occasion name</label><input id="rt" value="${esc(x.title)}" placeholder="Mom's birthday"><div style="height:10px"></div>
+  <div class="f2"><div><label for="ro">Occasion type</label><select id="ro">${OCC.map(o=>`<option ${x.occ===o?'selected':''}>${o}</option>`).join('')}</select></div><div><label for="rr">Recipient</label><input id="rr" value="${esc(x.rec)}" placeholder="Kim Sunhee"></div></div><div style="height:10px"></div>
+  <div class="f2"><div><label for="rd">Date</label><input id="rd" type="date" value="${x.date}"></div><div><label for="rn2">Days of notice (1–30)</label><input id="rn2" type="number" min="1" max="30" value="${x.notice}"></div></div><div style="height:12px"></div>
+  <label class="row" style="gap:10px"><input type="checkbox" id="ry" ${x.yearly?'checked':''}> Repeat every year</label><p class="err" id="rerr" role="alert"></p>
+  <div class="row" style="justify-content:space-between;margin-top:10px">${r?'<button class="btn ghost" type="button" data-act="newrem">Cancel edit</button>':'<span></span>'}<button class="btn" type="submit">${r?'Save changes':'Save reminder'}</button></div>`;
+}
+function saveRem(e){
+  e.preventDefault();const t=$('#rt').value.trim(),rec=$('#rr').value.trim(),ds=$('#rd').value,n=Number($('#rn2').value),yr=$('#ry').checked,occ=$('#ro').value,er=$('#rerr');
+  ['rt','rr','rd','rn2'].forEach(k=>$('#'+k).classList.remove('bad-in'));
+  const fail=(k,m)=>{$('#'+k).classList.add('bad-in');er.textContent=m;$('#'+k).focus()};
+  if(!t)return fail('rt','Give the occasion a name.');if(!rec)return fail('rr','Who is the recipient?');if(!ds)return fail('rd','Choose a date.');
+  if(!Number.isInteger(n)||n<1||n>30)return fail('rn2','Days of notice must be a whole number from 1 to 30.');
+  if(!yr&&parse(ds)<TODAY)return fail('rd','A one-time date cannot be in the past.');
+  let r=S.reminders.find(x=>x.id===remEdit);
+  if(r)Object.assign(r,{title:t,rec,date:ds,notice:n,yearly:yr,occ,sentFor:r.date===ds&&r.notice===n?r.sentFor:null});
+  else{r={id:remSeq++,owner:me().id,title:t,rec,date:ds,notice:n,yearly:yr,occ,sentFor:null};S.reminders.push(r)}
+  const sent=checkReminders(true);toast(sent?'Reminder saved. The notice date has passed, so the notice was sent now.':'Reminder saved.');remEdit=null;render();
+}
+
+V.orders=()=>{
+  const list=S.orders.filter(o=>o.cust===me().id).sort((a,b)=>b.created-a.created);
+  return `<h1>My orders</h1><p class="sub">Newest first. Select an order to see its timeline. ${rq('F5')}${rq('FR-23')}</p><div class="glass panel scroll">${list.length?`<table class="stack"><thead><tr><th>Order</th><th>Date</th><th>Items</th><th style="text-align:right">Total</th><th>Status</th></tr></thead><tbody>${list.map(o=>`<tr data-order="${o.no}" data-act="1"><td data-l="Order"><b>${o.no}</b></td><td data-l="Date">${fmtD(o.created)}</td><td data-l="Items">${esc(o.items.map(i=>i.name).join(', '))}</td><td data-l="Total" class="price" style="text-align:right">${won(o.total)}</td><td data-l="Status">${pill(o.status)}</td></tr>`).join('')}</tbody></table>`:'<p><b>No orders yet.</b></p>'}</div>`;
+};
+function timeline(o){
+  const idx=FLOW.indexOf(o.status);
+  const steps=o.status==='Cancelled'?FLOW.filter(s=>o.log[s]).concat('Cancelled'):FLOW;
+  return `<ol class="tl">${steps.map((s,k)=>{const done=!!o.log[s];const now=s===o.status;return `<li class="${done?'done':''} ${now?'now':''}"><span class="dot">${done?'✓':''}</span><div><b>${s}</b>${s==='Cancelled'&&o.reason?`<div class="note">${esc(o.reason)}</div>`:''}</div><time>${done?fmtDT(o.log[s]):s==='Delivered'?'Est. '+fmtD(o.est):''}</time></li>`}).join('')}</ol>`;
+}
+function itemsBlock(o,full){return o.items.map(i=>{const w=i.wrap&&wrapOf(i.wrap);return `<div style="padding:10px 0;border-bottom:1px solid var(--line)"><div class="row" style="justify-content:space-between"><b>${esc(i.name)} × ${i.qty}</b><span class="price">${won(i.price*i.qty)}</span></div><div class="cust">Wrapping: <b style="color:var(--ink)">${w?esc(w.name):'none'}</b> · Card: ${i.card?`<span style="color:var(--ink)">“${esc(i.card)}”</span>`:'none'}</div></div>`}).join('')}
+V.order=()=>{
+  const o=S.orders.find(x=>x.no===S.cur&&(role()==='admin'||x.cust===me().id));
+  if(!o)return `<h1>Order not found</h1><p class="sub">${rq('NFR-06')}</p><button class="btn" data-go="orders">Back to my orders</button>`;
+  const can=['Placed','Confirmed'].includes(o.status);
+  return `<button class="btn ghost sm" data-go="orders">← My orders</button><h1>Order ${o.no}</h1><p class="sub">Placed ${fmtDT(o.created)} · ${pill(o.status)} ${rq('FR-24')}</p><div class="grid2"><div class="glass panel"><h2>Status</h2>${timeline(o)}${o.refund?`<p class="note">Refund of ${won(o.refund)} recorded (simulated). ${rq('FR-45')}</p>`:''}
+  <h2 style="margin-top:12px">Gift</h2>${itemsBlock(o)}</div><aside class="glass panel sum"><h2>Delivery</h2><p style="margin:0 0 12px"><b>${esc(o.rec.name)}</b><br><span class="note">${esc(o.rec.addr)} (${esc(o.rec.post)})<br>${esc(o.rec.phone)} · ${region(o.rec.post)}</span></p><p>Estimated delivery: <b>${fmtD(o.est)}</b></p>
+  <dl><dt>Items</dt><dd>${won(o.sub)}</dd><dt>Wrapping & cards</dt><dd>${won(o.fees)}</dd><dt>Delivery</dt><dd>${o.del?won(o.del):'Free'}</dd><dt class="tot">Total</dt><dd class="tot">${won(o.total)}</dd></dl>
+  ${can?`<button class="btn danger" style="width:100%" data-cancel="${o.no}">Cancel order</button>`:o.status==='Cancelled'?'':`<button class="btn" style="width:100%" disabled>Cancel not available</button><p class="note">This order is already ${o.status.toLowerCase()}. Orders can be cancelled only while Placed or Confirmed. ${rq('BR-05 · FR-26')}</p>`}</aside></div>`;
+};
+function cancelOrder(no,reason,byAdmin){
+  const o=S.orders.find(x=>x.no===no);if(!['Placed','Confirmed'].includes(o.status))return toast('This order can no longer be cancelled (BR-05).',true);
+  o.status='Cancelled';o.log.Cancelled=new Date();o.reason=reason||'Cancelled by customer';o.refund=o.total;o.items.forEach(i=>{const p=P(i.pid);if(p)p.stock+=i.qty});
+  notify(o.cust,`Order ${no} cancelled`,`${byAdmin?'Reason: '+reason+'. ':''}A refund of ${won(o.total)} was recorded and stock restored.`,{go:'order',no});
+  toast(`Order ${no} cancelled. Refund recorded, stock restored.`);
+}
+
+V.inbox=()=>{const list=S.inbox.filter(m=>m.uid===me().id);const h=`<h1>Inbox</h1><p class="sub">In-app notices. Each one is also sent by e-mail (simulated). ${rq('FR-20 · FR-25')}</p>${list.length?list.map(m=>`<div class="msg glass ${m.read?'':'new'}"><div><b>${esc(m.title)}</b><p>${esc(m.body)}</p><p style="font-size:12.5px">${fmtDT(m.when)} · e-mail sent</p></div>${m.link?`<button class="btn sm ghost" data-msg="${m.id}">${m.link.go==='shop'?'Shop '+esc(m.link.occ.toLowerCase())+' gifts':'View order'}</button>`:''}</div>`).join(''):'<div class="glass panel">No messages.</div>'}`;list.forEach(m=>m.read=true);return h};
+
+V.account=()=>{const u=me();return `<h1>Account</h1><p class="sub">${rq('F6')}${rq('FR-30 · FR-31')}</p><div class="grid2"><div class="glass panel"><h2>Saved addresses (${u.addr.length}/5)</h2>${u.addr.map((a,k)=>`<div class="row" style="justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)"><div><b>${esc(a.name)}</b><div class="note">${esc(a.addr)} · ${esc(a.post)} · ${esc(a.phone)}</div></div><button class="btn danger sm" data-deladdr="${k}">Remove</button></div>`).join('')||'<p class="note">No saved addresses.</p>'}
+<form id="addrf" novalidate style="margin-top:14px"><div class="f2"><div><label for="an">Name</label><input id="an"></div><div><label for="ap">Phone</label><input id="ap" inputmode="numeric"></div></div><div style="height:10px"></div><div class="f2"><div><label for="apo">Postal code</label><input id="apo" inputmode="numeric" maxlength="5"></div><div><label for="aa">Address</label><input id="aa"></div></div><p class="err" id="aerr"></p><button class="btn ghost" ${u.addr.length>=5?'disabled':''}>Add address</button></form></div>
+<div class="glass panel"><h2>Profile</h2><label for="pn">Name</label><input id="pn" value="${esc(u.name)}"><div style="height:10px"></div><label>E-mail</label><input value="${esc(u.email)}" disabled><div style="height:12px"></div><button class="btn" data-act="savename">Save name</button><hr style="border:0;border-top:1px solid var(--line);margin:20px 0"><h2>Delete account</h2><p class="note">Deletes your reminders, addresses and cart. Order records are kept for 5 years (BR-09).</p><button class="btn danger" data-act="delacct">Delete my account</button></div></div>`};
+
+/* admin */
+let aFilter='All',aSel=null;
+const NEXT={Placed:'Confirmed',Confirmed:'Packed',Packed:'Shipped',Shipped:'Delivered'};
+V['a-orders']=()=>{const list=S.orders.filter(o=>aFilter==='All'||o.status===aFilter).sort((a,b)=>b.created-a.created);const o=S.orders.find(x=>x.no===aSel);
+  return `<h1>Orders</h1><p class="sub">Filter by status, open an order to see the packing view, then move it to its next status. ${rq('UC-12')}${rq('FR-35–37')}</p><div class="cats">${['All',...FLOW,'Cancelled'].map(s=>`<button class="chip ${aFilter===s?'on':''}" data-af="${s}">${s} (${S.orders.filter(x=>s==='All'||x.status===s).length})</button>`).join('')}</div>
+  <div class="grid2" style="grid-template-columns:minmax(0,1fr) minmax(300px,440px)"><div class="glass panel scroll"><table class="stack"><thead><tr><th>Order</th><th>Customer</th><th>Placed</th><th style="text-align:right">Total</th><th>Status</th></tr></thead><tbody>${list.map(x=>`<tr data-asel="${x.no}" data-act="1" class="${x.no===aSel?'sel':''}"><td data-l="Order"><b>${x.no}</b></td><td data-l="Customer">${esc(U(x.cust)?.name||'Deleted account')}</td><td data-l="Placed">${fmtDT(x.created)}</td><td data-l="Total" class="price" style="text-align:right">${won(x.total)}</td><td data-l="Status">${pill(x.status)}</td></tr>`).join('')||'<tr><td colspan="5">No orders with this status.</td></tr>'}</tbody></table></div>
+  <aside class="glass panel">${o?`<h2>Packing view · ${o.no}</h2><p style="margin:0">${pill(o.status)}</p>${itemsBlock(o)}<p style="margin:12px 0"><b>Recipient:</b> ${esc(o.rec.name)}<br><span class="note">${esc(o.rec.addr)} (${esc(o.rec.post)}) · ${esc(o.rec.phone)} · ${region(o.rec.post)}</span></p>
+  ${NEXT[o.status]?`<button class="btn" style="width:100%" data-adv="${o.no}">Mark as ${NEXT[o.status]}</button><p class="note">Allowed next status: ${NEXT[o.status]}${['Placed','Confirmed'].includes(o.status)?' or Cancelled':''}. Other changes are rejected. ${rq('FR-36')}</p>`:`<p class="note">${o.status} orders can no longer change status. ${rq('BR-15')}</p>`}
+  ${['Placed','Confirmed'].includes(o.status)?`<label for="areason">Cancel for stock reasons</label><div class="row" style="flex-wrap:nowrap"><input id="areason" placeholder="Reason, e.g. supplier out of stock"><button class="btn danger sm" data-acancel="${o.no}">Cancel</button></div>`:''}
+  <details style="margin-top:12px"><summary class="note" style="cursor:pointer">Timeline</summary>${timeline(o)}</details>`:'<h2>Packing view</h2><p class="note">Select an order to see items, wrapping, card message and recipient.</p>'}</aside></div>`};
+V['a-products']=()=>`<h1>Products</h1><p class="sub">Edit prices, hide products, and see stock that suppliers have not updated for 30 days. ${rq('FR-32')}${rq('FR-39 · BR-11')}</p>
+<div class="glass panel scroll"><table class="stack"><thead><tr><th>Product</th><th>Supplier</th><th>Price (KRW)</th><th style="text-align:right">Stock</th><th>Stock updated</th><th>Shown</th></tr></thead><tbody>${S.products.map(p=>{const age=Math.round((TODAY-p.upd)/864e5);return `<tr><td data-l="Product"><b>${esc(p.name)}</b><div class="note">${esc(p.cat)}</div></td><td data-l="Supplier">${esc(U(p.sup).name)}</td><td data-l="Price"><input style="width:120px;padding:8px 10px" value="${p.price}" data-price="${p.id}" inputmode="numeric" aria-label="Price of ${esc(p.name)}"></td><td data-l="Stock" style="text-align:right">${p.stock}</td><td data-l="Updated">${age>=30?`<b style="color:var(--bad)">${age} days ago – stale</b>`:age+' day'+(age===1?'':'s')+' ago'}</td><td data-l="Shown"><input type="checkbox" data-hide="${p.id}" ${p.hidden?'':'checked'} aria-label="Show ${esc(p.name)}"></td></tr>`}).join('')}</tbody></table></div>
+<form class="glass panel" id="npf" novalidate style="margin-top:16px"><h2>New product</h2><div class="f2"><div><label for="nn">Name</label><input id="nn"></div><div><label for="np">Price (1,000–1,000,000 KRW)</label><input id="np" inputmode="numeric"></div><div><label for="nc">Category</label><select id="nc">${CATS.map(c=>`<option>${c}</option>`).join('')}</select></div><div><label for="ns">Supplier</label><select id="ns">${S.users.filter(u=>u.role==='supplier').map(u=>`<option value="${u.id}">${esc(u.name)}</option>`).join('')}</select></div></div><p class="err" id="nerr"></p><button class="btn">Create product</button></form>`;
+V['a-custom']=()=>`<h1>Wrapping & cards</h1><p class="sub">Prices and availability apply to the shop at once. Deactivated styles must be re-chosen in carts. ${rq('UC-11')}${rq('FR-34')}</p><div class="grid2"><div class="glass panel scroll"><table class="stack"><thead><tr><th>Style</th><th>Price (KRW)</th><th>Active</th></tr></thead><tbody>${S.wraps.map(w=>`<tr><td data-l="Style"><div class="row" style="flex-wrap:nowrap"><div class="sw" style="width:56px;height:34px;margin:0;background:linear-gradient(135deg,${w.c},${w.c2})"></div><b>${esc(w.name)}</b></div></td><td data-l="Price"><input style="width:110px;padding:8px 10px" value="${w.price}" data-wprice="${w.id}" inputmode="numeric" aria-label="Price of ${esc(w.name)}"></td><td data-l="Active"><input type="checkbox" data-wact="${w.id}" ${w.active?'checked':''} aria-label="${esc(w.name)} active"></td></tr>`).join('')}</tbody></table>
+<form id="nwf" class="row" style="margin-top:14px;align-items:end" novalidate><div style="flex:1"><label for="wn">New style</label><input id="wn" placeholder="Pastel stripes"></div><div style="width:120px"><label for="wp">Price</label><input id="wp" inputmode="numeric" placeholder="3500"></div><button class="btn ghost">Add</button></form></div>
+<div class="glass panel"><h2>Greeting card fee</h2><label for="cf">Fee per card (KRW) ${rq('BR-04')}</label><input id="cf" value="${S.cardFee}" inputmode="numeric"><div style="height:12px"></div><button class="btn" data-act="savefee">Save fee</button><p class="note">Messages are limited to 1–200 characters (BR-03).</p></div></div>`;
+V['a-sup']=()=>`<h1>Suppliers</h1><p class="sub">Create or deactivate supplier accounts. Products of a deactivated supplier are hidden from the shop. ${rq('UC-13')}${rq('FR-38')}</p><div class="glass panel scroll"><table class="stack"><thead><tr><th>Supplier</th><th>E-mail</th><th style="text-align:right">Products</th><th>Active</th></tr></thead><tbody>${S.users.filter(u=>u.role==='supplier').map(u=>`<tr><td data-l="Supplier"><b>${esc(u.name)}</b></td><td data-l="E-mail">${esc(u.email)}</td><td data-l="Products" style="text-align:right">${S.products.filter(p=>p.sup===u.id).length}</td><td data-l="Active"><input type="checkbox" data-sact="${u.id}" ${u.active?'checked':''} aria-label="${esc(u.name)} active"></td></tr>`).join('')}</tbody></table>
+<form id="nsf" class="row" style="margin-top:14px;align-items:end" novalidate><div style="flex:1"><label for="sn">Supplier name</label><input id="sn"></div><div style="flex:1"><label for="se">E-mail</label><input id="se" type="email"></div><button class="btn ghost">Create supplier</button></form><p class="err" id="serr"></p></div>`;
+
+V['s-products']=()=>{const mine=S.products.filter(p=>p.sup===me().id);return `<h1>My products</h1><p class="sub">${esc(me().name)} sees and edits only its own products. ${rq('UC-14')}${rq('FR-40–43 · BR-12')}</p>${mine.map(p=>{const age=Math.round((TODAY-p.upd)/864e5);return `<form class="item glass" data-sp="${p.id}" novalidate style="grid-template-columns:92px minmax(0,1fr)"><div class="art">${art(p.art,p.h)}</div><div><div class="row" style="justify-content:space-between"><b>${esc(p.name)}</b>${stockTag(p)}</div><p class="note" style="margin:2px 0 10px">Updated ${age} day${age===1?'':'s'} ago${age>=30?' – <b style="color:var(--bad)">please update (flagged to admin)</b>':''}</p><div class="f2" style="grid-template-columns:140px minmax(0,1fr)"><div><label for="st${p.id}">Stock (0–9,999)</label><input id="st${p.id}" inputmode="numeric" value="${p.stock}"></div><div><label for="sd${p.id}">Description</label><textarea id="sd${p.id}" rows="2">${esc(p.desc)}</textarea></div></div><p class="err"></p><button class="btn sm">Save</button></div></form>`}).join('')}`};
+
+function render(){
+  const r=role();const ok=NAV[r].some(([k])=>k===S.view)||(r==='customer'&&['checkout','done','order'].includes(S.view));
+  if(!ok)S.view=NAV[r][0][0];
+  document.body.classList.toggle('noids',!S.ids);
+  renderTop();$('#view').innerHTML=V[S.view]();
+  if(S.view==='shop')results();
+  if(S.view==='checkout'&&S.cart.length)coSummary();
+  if(S.view==='reminders')remForm(null);
+  if(S.view==='inbox')renderTop();
+}
+
+/* ---------- auth ---------- */
+function loginDlg(){openDlg(`<h2>Log in ${rq('FR-28')}</h2><form id="lf" novalidate><label for="le">E-mail</label><input id="le" type="email" value="minji@example.com"><div style="height:10px"></div><label for="lp">Password</label><input id="lp" type="password" value=""><p class="note">Demo accounts: minji@example.com, admin@giftora.kr, a@seoulceramics.kr – password ${PW}</p><p class="err" id="lerr"></p><button class="btn" style="width:100%">Log in</button></form>`)}
+function regDlg(){openDlg(`<h2>Create an account ${rq('FR-27')}</h2><form id="rf" novalidate><label for="gn">Name</label><input id="gn"><div style="height:10px"></div><label for="ge">E-mail</label><input id="ge" type="email"><div style="height:10px"></div><label for="gp">Password</label><input id="gp" type="password"><p class="note">8–64 characters with a letter and a digit. Stored only as a salted hash (NFR-04).</p><p class="err" id="gerr"></p><button class="btn" style="width:100%">Register</button></form>`)}
+function setUser(u){S.user=u;S.cart=u&&u.role==='customer'&&S.cartOwner===u.id?S.cart:[];S.cartOwner=u?u.id:null;S.view=NAV[u?u.role:'visitor'][0][0];aSel=null;render()}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button,[data-pid],[data-order],[data-asel],a');if(!t)return;
+  const d=t.dataset;
+  if(t.id==='ov')return;
+  if(d.go){closeDlg();go(d.go)}
+  else if(d.role){const u=d.role==='visitor'?null:U(d.role);setUser(u);toast(u?`Viewing as ${u.name}`:'Viewing as a visitor')}
+  else if(d.act==='close')closeDlg();
+  else if(d.act==='confirm'){const f=confirmFn;confirmFn=null;closeDlg();f&&f()}
+  else if(d.act==='home')go(NAV[role()][0][0]);
+  else if(d.act==='login')loginDlg();
+  else if(d.act==='register')regDlg();
+  else if(d.act==='logout'){setUser(null);toast('Logged out.')}
+  else if(d.act==='clearf'){S.f={q:'',cat:'All',occ:'All',min:'',max:''};render()}
+  else if(d.cat){S.f.cat=d.cat;document.querySelectorAll('[data-cat]').forEach(b=>b.classList.toggle('on',b.dataset.cat===d.cat));results()}
+  else if(d.occ){S.f.occ=d.occ;S.f.cat='All';go('shop')}
+  else if(d.pid&&!e.target.closest('button'))productDlg(+d.pid);
+  else if(d.q){const s=$('#pq'),mx=+(document.querySelector('[data-max]').dataset.max);s.textContent=Math.max(1,Math.min(mx,+s.textContent+ +d.q))}
+  else if(d.add)addToCart(+d.add,+$('#pq').textContent);
+  else if(d.cq){const it=S.cart.find(i=>i.key===+d.cq),p=P(it.pid),n=it.qty+ +d.d,others=S.cart.filter(i=>i.pid===it.pid&&i!==it).reduce((a,i)=>a+i.qty,0);if(n<1)return;if(n+others>Math.min(10,p.stock))return toast(`At most ${Math.min(10,p.stock)} of this item per order.`,true);it.qty=n;render()}
+  else if(d.rm){const it=S.cart.find(i=>i.key===+d.rm);S.cart=S.cart.filter(i=>i!==it);toast(`${P(it.pid).name} removed.`);render()}
+  else if(d.cust)custDlg(+d.cust);
+  else if(d.wrap!==undefined){custState.wrap=d.wrap||null;drawCust()}
+  else if(d.act==='savecust')saveCust();
+  else if(d.next){const o=S.orders.find(x=>x.no===+d.next);go('reminders');remForm({title:`${o.rec.name}'s gift day`,occ:'Other',rec:o.rec.name,date:iso(new Date(TODAY.getFullYear()+1,TODAY.getMonth(),TODAY.getDate())),yearly:true,notice:7});remEdit=null;$('#remf h2').innerHTML='Remind me next year '+rq('FR-22');toast('Reminder pre-filled. Check the details and save.')}
+  else if(d.order){S.cur=+d.order;closeDlg();go('order')}
+  else if(d.cancel){const no=+d.cancel;ask(`Cancel order ${no}?`,'Stock will be restored and a refund recorded (simulated).','Cancel order',()=>{cancelOrder(no);render()},true)}
+  else if(d.edrem){remForm(S.reminders.find(r=>r.id===+d.edrem));$('#remf').scrollIntoView({behavior:'smooth',block:'center'})}
+  else if(d.act==='newrem')remForm(null);
+  else if(d.delrem){const r=S.reminders.find(x=>x.id===+d.delrem);ask('Delete reminder?',`“${esc(r.title)}” will no longer send notices.`,'Delete',()=>{S.reminders=S.reminders.filter(x=>x!==r);toast('Reminder deleted.');render()},true)}
+  else if(d.act==='runcheck'){const n=checkReminders(true);toast(n?`${n} notice${n>1?'s':''} sent to your inbox and e-mail.`:'No reminders are due today.');render()}
+  else if(d.msg){const m=S.inbox.find(x=>x.id===+d.msg);if(m.link.go==='shop'){S.f={q:'',cat:'All',occ:m.link.occ,min:'',max:''};go('shop')}else{S.cur=m.link.no;go('order')}}
+  else if(d.deladdr!==undefined){me().addr.splice(+d.deladdr,1);toast('Address removed.');render()}
+  else if(d.act==='savename'){const v=$('#pn').value.trim();if(!v)return toast('Name cannot be empty.',true);me().name=v;toast('Name saved.');render()}
+  else if(d.act==='delacct')ask('Delete your account?','Your reminders, saved addresses and cart will be deleted. This cannot be undone.','Delete account',()=>{const id=me().id;S.reminders=S.reminders.filter(r=>r.owner!==id);S.users=S.users.filter(u=>u.id!==id);S.cart=[];setUser(null);toast('Account deleted (FR-31).')},true);
+  else if(d.af){aFilter=d.af;render()}
+  else if(d.asel){aSel=+d.asel;render()}
+  else if(d.adv){const o=S.orders.find(x=>x.no===+d.adv),n=NEXT[o.status];if(!n)return toast('This change is not allowed.',true);o.status=n;o.log[n]=new Date();notify(o.cust,`Order ${o.no} is ${n}`,`Status changed to ${n}.${n==='Shipped'?' Estimated delivery '+fmtD(o.est)+'.':''}`,{go:'order',no:o.no});toast(`Order ${o.no} marked ${n}. Customer notified (FR-25).`);render()}
+  else if(d.acancel){const r=$('#areason').value.trim();if(!r){$('#areason').classList.add('bad-in');return toast('Give a reason for the customer.',true)}cancelOrder(+d.acancel,r,true);render()}
+  else if(d.act==='savefee'){const v=+$('#cf').value;if(!Number.isInteger(v)||v<0||v>50000)return toast('Enter a fee from 0 to 50,000 KRW.',true);S.cardFee=v;toast('Card fee saved.');render()}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#ov').classList.contains('show'))closeDlg();if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.pid)productDlg(+e.target.dataset.pid)});
+$('#ov').addEventListener('click',e=>{if(e.target.id==='ov')closeDlg()});
+document.addEventListener('input',e=>{
+  const id=e.target.id;
+  if(id==='q'){S.f.q=e.target.value;results()}
+  else if(id==='pmin'||id==='pmax'){S.f[id==='pmin'?'min':'max']=e.target.value.replace(/\D/g,'');results()}
+  else if(id==='cmsg'){custState.msg=e.target.value;e.target.classList.remove('bad-in');$('#cerr').textContent='';drawCust()}
+  else if(id==='rpost')coSummary();
+});
+document.addEventListener('change',e=>{
+  const t=e.target,d=t.dataset;
+  if(t.id==='occ'){S.f.occ=t.value;results()}
+  else if(t.id==='idtog'){S.ids=t.checked;document.body.classList.toggle('noids',!S.ids)}
+  else if(t.id==='cardon'){custState.card=t.checked;$('#cardbox').style.display=t.checked?'':'none';drawCust();if(t.checked)$('#cmsg').focus()}
+  else if(t.id==='saved'&&t.value!==''){const a=me().addr[+t.value];$('#rn').value=a.name;$('#rp').value=a.phone;$('#rpost').value=a.post;$('#raddr').value=a.addr;coSummary()}
+  else if(d.price){const v=+t.value.replace(/\D/g,'');if(v<1000||v>1000000){toast('Price must be 1,000 to 1,000,000 KRW.',true);t.value=P(+d.price).price;return}P(+d.price).price=v;toast('Price updated.')}
+  else if(d.hide){P(+d.hide).hidden=!t.checked;toast(t.checked?'Product shown in shop.':'Product hidden from shop.')}
+  else if(d.wprice){const v=+t.value.replace(/\D/g,'');if(t.value===''||v>100000){toast('Enter a price from 0 to 100,000 KRW.',true);t.value=wrapOf(d.wprice).price;return}wrapOf(d.wprice).price=v;toast('Wrapping price updated.')}
+  else if(d.wact){wrapOf(d.wact).active=t.checked;toast(t.checked?'Style activated.':'Style deactivated. Carts using it must re-choose.')}
+  else if(d.sact){U(d.sact).active=t.checked;toast(t.checked?'Supplier activated.':'Supplier deactivated; their products are hidden.')}
+});
+document.addEventListener('submit',e=>{
+  e.preventDefault();const f=e.target;
+  if(f.id==='cof')pay(e);
+  else if(f.id==='remf')saveRem(e);
+  else if(f.id==='lf'){const u=S.users.find(x=>x.email.toLowerCase()===$('#le').value.trim().toLowerCase());if(!u||$('#lp').value!==PW){$('#lerr').textContent='E-mail or password is incorrect.';return}if(u.role==='supplier'&&!u.active){$('#lerr').textContent='This supplier account is deactivated.';return}closeDlg();setUser(u);toast(`Welcome, ${u.name}.`)}
+  else if(f.id==='rf'){const n=$('#gn').value.trim(),em=$('#ge').value.trim(),pw=$('#gp').value,er=$('#gerr');if(!n)return er.textContent='Enter your name.';if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em))return er.textContent='Enter a valid e-mail address.';if(S.users.some(u=>u.email.toLowerCase()===em.toLowerCase()))return er.textContent='An account with this e-mail already exists.';if(pw.length<8||pw.length>64||!/[a-z]/i.test(pw)||!/\d/.test(pw))return er.textContent='Password needs 8–64 characters with a letter and a digit.';const u={id:'c'+S.seq++,role:'customer',name:n,email:em,addr:[]};S.users.push(u);closeDlg();setUser(u);toast('Account created. Welcome to Giftora!')}
+  else if(f.id==='addrf'){const v={name:$('#an').value.trim(),phone:$('#ap').value.replace(/\D/g,''),post:$('#apo').value.trim(),addr:$('#aa').value.trim()};if(!v.name||!/^0\d{9,10}$/.test(v.phone)||!/^\d{5}$/.test(v.post)||!v.addr){$('#aerr').textContent='Fill in all fields: phone 10–11 digits, 5-digit postal code.';return}if(me().addr.length>=5)return;me().addr.push(v);toast('Address saved.');render()}
+  else if(f.id==='npf'){const n=$('#nn').value.trim(),p=+$('#np').value.replace(/\D/g,'');if(!n||p<1000||p>1000000){$('#nerr').textContent='Enter a name and a price from 1,000 to 1,000,000 KRW.';return}S.products.push({id:Math.max(...S.products.map(x=>x.id))+1,name:n,cat:$('#nc').value,occ:['Other'],price:p,stock:0,sup:$('#ns').value,art:'box',h:Math.floor(Math.random()*360),upd:new Date(TODAY),desc:'New product. The supplier adds the description and stock.',hidden:false});toast('Product created with stock 0. The supplier sets stock.');render()}
+  else if(f.id==='nwf'){const n=$('#wn').value.trim(),p=$('#wp').value.replace(/\D/g,'');if(!n||p===''){toast('Enter a style name and price.',true);return}const h=Math.floor(Math.random()*360);S.wraps.push({id:'w'+S.seq++,name:n,price:+p,active:true,c:`hsl(${h} 70% 55%)`,c2:`hsl(${h} 80% 82%)`});toast('Wrapping style added.');render()}
+  else if(f.id==='nsf'){const n=$('#sn').value.trim(),em=$('#se').value.trim();if(!n||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){$('#serr').textContent='Enter a name and a valid e-mail.';return}S.users.push({id:'s'+S.seq++,role:'supplier',name:n,email:em,active:true});toast('Supplier account created.');render()}
+  else if(f.dataset.sp){const p=P(+f.dataset.sp),st=f.querySelector('input').value.trim(),ds=f.querySelector('textarea').value.trim(),er=f.querySelector('.err');if(!/^\d+$/.test(st)||+st>9999){er.textContent='Stock must be a whole number from 0 to 9,999.';return}if(!ds){er.textContent='Description cannot be empty.';return}p.stock=+st;p.desc=ds;p.upd=new Date(TODAY);toast(`${p.name} updated${p.stock===0?' – now shown as Out of stock':''}.`);render()}
+});
+
+setUser(U('c1'));S.view='shop';render();
+}
+</script>
+</body>
+</html>
